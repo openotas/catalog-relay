@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f7ef">
+  <meta name="description" content="Review supplier CSVs and product photos in your browser. Fix variant issues and export Shopify draft products. Free and open source.">
+  <meta property="og:title" content="Catalog Relay">
+  <meta property="og:description" content="Turn supplier spreadsheets and product photos into reviewed Shopify drafts.">
+  <meta property="og:image" content="https://openotas.github.io/catalog-relay/preview.png">
+  <meta property="og:url" content="https://openotas.github.io/catalog-relay/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="./favicon.png">
+  <title>Catalog Relay · Catalog review</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="./" aria-label="Catalog Relay home"><i class="brandmark" aria-hidden="true"></i>Catalog Relay</a>
+      <a class="source" href="https://github.com/openotas/catalog-relay">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="heading">
+      <div>
+        <h1 id="heading">Catalog review<span aria-hidden="true">.</span></h1>
+        <p>Review product variants, match their images, and export a clean CSV.</p>
+      </div>
+      <div class="commands">
+        <label class="button file-action" for="csv-input"><span aria-hidden="true">↑</span> Open CSV
+          <input type="file" accept=".csv,text/csv" id="csv-input"></label>
+        <label class="export-format"><span>Export format</span><select id="export-format"><option value="review">Review CSV</option><option value="shopify">Shopify draft CSV</option></select></label>
+        <button id="export" class="button primary" type="button" disabled><span aria-hidden="true">↓</span> Export ready rows</button>
+      </div>
+    </section>
+
+    <div id="shopify-options" class="shopify-options" hidden>
+      <label for="image-base">Public image folder</label>
+      <input type="url" id="image-base" placeholder="https://your-store.com/images/" aria-describedby="base-help">
+      <p id="base-help">For Shopify, host local images in this HTTPS folder first. Rows with public image URLs need no folder.</p>
+    </div>
+    <section class="summary" aria-label="Catalog overview">
+      <div class="metric"><span>Total rows</span><strong id="total-count">0</strong></div>
+      <div class="metric ready"><span><i class="dot" aria-hidden="true"></i>Ready to export</span><strong id="ready-count">0</strong></div>
+      <div class="metric warning"><span><i class="dot" aria-hidden="true"></i>Needs review</span><strong id="issue-count">0</strong></div>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <div class="workspace">
+      <section class="panel listing" aria-labelledby="list-heading">
+        <div class="panel-head"><div><h2 id="list-heading">Products</h2><p id="dataset-label">Loading sample catalog…</p></div></div>
+        <div class="list-tools">
+          <label class="search"><span aria-hidden="true" class="glass"></span><input id="search" type="search" placeholder="Search name or SKU…" aria-label="Search by name or SKU"></label>
+          <div class="filters" aria-label="Filter products"><button type="button" id="filter-all" class="filter active" aria-pressed="true">All rows</button><button type="button" id="filter-issues" class="filter" aria-pressed="false">Needs review</button></div>
+        </div>
+        <div id="rows" class="rows" aria-label="Products"></div>
+        <div class="pager" id="pager" hidden><button class="text-button" id="prev" type="button">← Previous</button><span id="range"></span><button class="text-button" id="next" type="button">Next →</button></div>
+      </section>
+      <section class="panel editor" aria-labelledby="detail-heading">
+        <div class="panel-head"><div><h2 id="detail-heading">Product details</h2><p>Select a row to review its fields.</p></div><span id="status" class="status" hidden></span></div>
+        <p id="empty-detail" class="empty">Open a CSV or select a product from the list.</p>
+        <div id="detail" hidden>
+          <div class="product-card">
+            <div id="photo" class="photo" aria-label="Product image"></div>
+            <div class="product-caption"><span class="eyebrow">SELECTED VARIANT</span><h3 id="product-title"></h3><p id="product-sku"></p></div>
+          </div>
+          <div id="issues-box" class="issues-box" hidden><strong>Review these fields</strong><ul id="issue-list"></ul></div>
+          <div class="fields">
+            <label class="wide">Product name<input type="text" data-field="name" autocomplete="off"></label>
+            <label>SKU<input type="text" data-field="sku" autocomplete="off" spellcheck="false"></label>
+            <label>Unit price<input type="text" inputmode="decimal" data-field="price" autocomplete="off"></label>
+            <label>Color<input type="text" data-field="color" autocomplete="off"></label>
+            <label>Size<input type="text" data-field="size" autocomplete="off"></label>
+            <label class="wide">Image filename or URL<input type="text" data-field="image" list="images" placeholder="Choose a filename or enter an image URL" autocomplete="off" spellcheck="false"><small id="image-hint" hidden></small></label>
+            <datalist id="images"></datalist>
+            <label class="wide">Description<textarea rows="3" data-field="description" placeholder="Product description"></textarea></label>
+          </div>
+          <div class="review-actions"><button class="button compact" id="recheck" type="button">Recheck row</button><span>Edits stay in this browser session.</span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="files" aria-label="Working files">
+      <div><h2>Image library</h2><p id="file-count">No images loaded.</p></div>
+      <label class="button compact file-action" for="image-input">Add images
+        <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" multiple></label>
+    </section>
+    <footer>
+      <div><p>Your CSV and local images stay in this browser.</p>
+      <p>Optional AI description drafts are available in the <a href="https://github.com/openotas/catalog-relay#readme">command-line tool</a>.</p></div>
+      <div class="footer-actions"><button id="save-work" type="button" class="text-button" disabled>Save working CSV</button><button id="demo" type="button" class="text-button">Reload sample ↻</button></div>
+    </footer>
+  </main>
+  <noscript>Enable JavaScript to use Catalog Relay.</noscript>
+</body>
+</html>

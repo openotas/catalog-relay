@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "agentFence": {
+    "sourceIgnoreFile": ".agentignore",
+    "generatedIgnoreFiles": [
+      ".aiignore",
+      ".cursorignore",
+      ".clineignore",
+      ".geminiignore",
+      ".aiexclude"
+    ],
+    "scanIgnores": [
+      "node_modules",
+      ".git",
+      "dist",
+      "build",
+      "coverage",
+      ".venv",
+      "venv"
+    ],
+    "recommendedWorkflow": [
+      "Run agentfence init when onboarding a repository.",
+      "Edit .agentignore as the source of truth.",
+      "Run agentfence sync after changing .agentignore.",
+      "Run agentfence scan before using AI coding agents."
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+# BEGIN AgentFence managed block
+# Generated from .agentignore. Run `agentfence sync` to update.
+# AgentFence default ignore patterns
+# Keep secrets, credentials, local databases, and agent scratch data away from AI coding agents.
+
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.sqlite
+cookies.*
+secrets/**
+.aws/**
+.ssh/**
+firebase-adminsdk*.json
+google-credentials.json
+service-account*.json
+
+# Common generated folders
+node_modules/**
+.git/**
+dist/**
+build/**
+coverage/**
+.venv/**
+venv/**
+
+# Private catalog work and local test output
+work/**
+output/**
+# END AgentFence managed block
