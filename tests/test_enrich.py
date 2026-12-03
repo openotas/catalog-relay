@@ -51,6 +51,15 @@ class CatalogEnrichmentTests(unittest.TestCase):
         with redirect_stderr(self.stderr), redirect_stdout(io.StringIO()):
             return enrich.main([str(self.catalog), str(self.output), *map(str, args)], env)
 
+    def test_browser_escaped_skus_and_text_survive_the_cli_round_trip(self):
+        self.original[0].update(sku="'00014", name="=sample")
+        self.write_input()
+        with patch.object(enrich, "post", return_value=candidate("Blue item.")):
+            self.assertEqual(self.run_cli("--sku", "00014"), 0)
+        data = self.output / "catalog-draft.csv"
+        self.assertEqual(read_csv(data)[0]["name"], "'=sample")
+        self.assertEqual(enrich.load_catalog(data)[0]["sku"], "00014")
+
     def test_text_only_preserves_existing_values_and_omits_price_from_requests(self):
         with patch.object(enrich, "post", side_effect=[candidate("Blue mug."), candidate("Red towel.")]) as api:
             self.assertEqual(self.run_cli(), 0)

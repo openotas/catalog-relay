@@ -14,6 +14,7 @@ import socket
 import sys
 import tempfile
 import uuid
+import unicodedata
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -67,6 +68,13 @@ def post(url, headers, data):
     return payload
 
 
+def spreadsheet_text(field, value):
+    normalized = unicodedata.normalize("NFKC", value)
+    if re.match(r"^[\t\r\n]|^\s*[=+@-]", normalized):
+        return True
+    return field == "sku" and bool(re.fullmatch(r"0\d+|\d{16,}|\d+(?:\.\d+)?e[+-]?\d+", value, re.I))
+
+
 def load_catalog(path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source, strict=True)
@@ -78,6 +86,10 @@ def load_catalog(path):
         raise ValueError("CSV has no product rows")
     if any(None in row or None in row.values() for row in rows):
         raise ValueError("a CSV row has too few or too many cells; check delimiters and quoting")
+    for row in rows:
+        for field, value in row.items():
+            if value.startswith("'") and spreadsheet_text(field, value[1:]):
+                row[field] = value[1:]
     return rows
 
 
@@ -163,7 +175,9 @@ def write_csv(path, fields, rows):
     with path.open("x", encoding="utf-8-sig", newline="") as target:
         writer = csv.DictWriter(target, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
-        writer.writerows(rows)
+        for row in rows:
+            writer.writerow({field: "'" + row[field] if spreadsheet_text(field, row[field]) else row[field]
+                             for field in fields})
 
 
 def run(args, environ):
